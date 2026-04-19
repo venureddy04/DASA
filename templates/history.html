@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>DASA — Run History</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+<body class="app-body">
+<header class="app-nav">
+  <div class="app-nav-in">
+    <a href="{{ url_for('landing') }}" class="nav-logo">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" fill="none" stroke="#00ffa3" stroke-width="1.5"/>
+        <circle cx="16" cy="16" r="2.5" fill="#00ffa3"/>
+      </svg><span>DASA</span>
+    </a>
+    <nav class="app-links">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('history') }}" class="al-active">History</a>
+    </nav>
+    <div class="app-user">
+      <div class="av">{{ session.user_name[0]|upper }}</div>
+      <div class="av-info">
+        <span class="av-name">{{ session.user_name }}</span>
+        <span class="av-email">{{ session.user_email }}</span>
+      </div>
+      <a href="{{ url_for('auth.signout') }}" class="signout" title="Sign out">⎋</a>
+    </div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <div class="page-hdr">
+    <div>
+      <h1>Run History</h1>
+      <p>All your past DASA pipeline runs — click any run to view full results.</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn-new">+ New Run</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  {% if runs %}
+  <div class="hist-ctrl">
+    <input type="text" id="hsearch" placeholder="Search by title, file name, or run ID…"
+           oninput="filterHist(this.value)">
+    <span class="hist-cnt" id="hcnt">{{ runs|length }} runs</span>
+  </div>
+
+  <div class="hist-list" id="hist-list">
+    {% for r in runs %}
+    <div class="hist-row" data-q="{{ ((r.project_title or '') + ' ' + r.filename + ' ' + r.run_id)|lower }}">
+      <div class="hr-l">
+        <span class="hr-id">#{{ r.run_id }}</span>
+        <div class="hr-info">
+          <div class="hr-title">{{ r.project_title or r.filename }}</div>
+          <div class="hr-meta">
+            <span>📄 {{ r.filename }}</span>
+            <span>{{ r.num_rows }} rows × {{ r.num_cols }} cols</span>
+            {% if r.notes %}<span>📝 {{ r.notes[:50] }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="hr-r">
+        <span class="hr-date">{{ r.created_at.strftime('%b %d %Y, %H:%M') if r.created_at else '—' }}</span>
+        <div class="hr-acts">
+          <a href="{{ url_for('results', run_id=r.run_id) }}" class="btn-view">View →</a>
+          <form method="POST" action="{{ url_for('delete_run', run_id=r.run_id) }}"
+                style="display:inline" onsubmit="return confirm('Delete run #{{ r.run_id }}?')">
+            <button type="submit" class="btn-del">✕</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="es-ico">📂</div>
+    <h3>No runs yet</h3>
+    <p>Upload a dataset on the dashboard to run your first 12-agent analysis.</p>
+    <a href="{{ url_for('dashboard') }}" class="btn-hero">Go to Dashboard →</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function filterHist(q){
+  const rows=document.querySelectorAll('.hist-row');let v=0;
+  rows.forEach(r=>{
+    const m=r.dataset.q.includes(q.toLowerCase());
+    r.style.display=m?'':'none';if(m)v++;
+  });
+  document.getElementById('hcnt').textContent=v+' runs';
+}
+</script>
+</body>
+</html>

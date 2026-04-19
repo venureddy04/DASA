@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>DASA — Distributed Agents for Smart Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+<body class="landing-body">
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────────────── -->
+<header class="nav-header" id="navbar">
+  <div class="nav-inner">
+    <a href="{{ url_for('landing') }}" class="nav-logo">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" fill="none" stroke="#00ffa3" stroke-width="1.5"/>
+        <polygon points="16,8 24,12 24,20 16,24 8,20 8,12" fill="rgba(0,255,163,.1)" stroke="#00ffa3" stroke-width=".8"/>
+        <circle cx="16" cy="16" r="2.5" fill="#00ffa3"/>
+      </svg>
+      <span>DASA</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#team">Team</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="{{ url_for('auth.signin') }}" class="btn-ghost">Sign In</a>
+      <a href="{{ url_for('auth.signup') }}" class="btn-filled">Get Started →</a>
+    </div>
+    <button class="burger" id="burger" onclick="document.getElementById('mob-menu').classList.toggle('open')">☰</button>
+  </div>
+  <div class="mob-menu" id="mob-menu">
+    <a href="#features">Features</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#team">Team</a>
+    <a href="{{ url_for('auth.signin') }}">Sign In</a>
+    <a href="{{ url_for('auth.signup') }}" class="mob-cta">Get Started →</a>
+  </div>
+</header>
+
+<!-- ── HERO ───────────────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-grid"></div>
+  <div class="hero-orb o1"></div>
+  <div class="hero-orb o2"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span>Research · IEEE TNNLS · ACM SIGKDD · 2025–2026</div>
+    <h1 class="hero-h1">12 AI Agents.<br><span class="grad-text">One Pipeline.</span><br>Total Analytics.</h1>
+    <p class="hero-p">Upload any dataset. DASA's 12 specialized agents — powered by Groq LLaMA-3 and XGBoost — automatically ingest, clean, detect anomalies, forecast, classify, and generate a full executive report.</p>
+    <div class="hero-btns">
+      <a href="{{ url_for('auth.signup') }}" class="btn-hero">Start Free Analysis →</a>
+      <a href="#pipeline" class="btn-hero-outline">See All 12 Agents</a>
+    </div>
+    <div class="hero-kpis">
+      <div class="kpi"><strong>12</strong><span>Agents</span></div>
+      <div class="kpi-sep"></div>
+      <div class="kpi"><strong>LLaMA-3</strong><span>Groq Powered</span></div>
+      <div class="kpi-sep"></div>
+      <div class="kpi"><strong>XGBoost</strong><span>ML Engine</span></div>
+      <div class="kpi-sep"></div>
+      <div class="kpi"><strong>MongoDB</strong><span>Storage</span></div>
+    </div>
+  </div>
+  <div class="hero-nodes-grid">
+    {% for a in [("📥","1","Ingestion"),("🧹","2","Cleaning"),("⚙️","3","Features"),("🔍","4","Anomaly"),
+                 ("📈","5","Predict"),("🏷️","6","XGBoost"),("🔎","7","Root Cause"),("💬","8","NLP"),
+                 ("🕸️","9","Graph"),("📊","10","Stats"),("📡","11","Drift"),("🌐","12","Report")] %}
+    <div class="hnode" style="animation-delay:{{ loop.index0 * 0.25 }}s">
+      <span class="hn-icon">{{ a[0] }}</span>
+      <span class="hn-num">{{ a[1] }}</span>
+      <span class="hn-name">{{ a[2] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ── FEATURES ───────────────────────────────────────────────────────────── -->
+<section class="section feat-section" id="features">
+  <div class="section-wrap">
+    <p class="sec-label">Core Capabilities</p>
+    <h2 class="sec-h2">Everything your data pipeline needs,<br>fully automated</h2>
+    <div class="feat-grid">
+      {% set feats = [
+        ("🔁","End-to-End Pipeline","Upload once — all 12 agents run automatically in sequence from raw data to polished executive report."),
+        ("🤖","Groq LLaMA-3 Intelligence","Every agent uses LLaMA-3-70B for natural language analysis, root cause reasoning, and professional report writing."),
+        ("🏷️","XGBoost ML Classification","Agent 6 trains XGBoost on all engineered features to classify each row as Low / Normal / High with accuracy metrics."),
+        ("🔍","Anomaly Detection","IsolationForest + z-score flags rows as CRITICAL / HIGH / MODERATE with full causal chain explanation from LLaMA-3."),
+        ("📈","3-Step Forecasting","Trend-based ensemble forecasting with 95% confidence intervals for every numeric column in your dataset."),
+        ("🌐","Web Scraping Agent","Paste any URL — Agent 12 scrapes with BeautifulSoup and integrates the content into the final analytics report."),
+        ("📊","Statistical Proof","ANOVA F-test, Shapiro-Wilk normality, Cohen's d — plus a copy-paste sentence ready for IEEE/ACM submission."),
+        ("📡","Drift Detection","PSI + KS-test compares early vs. late data distribution. Auto-flags columns that need model retraining."),
+        ("📋","Executive Reports","LLaMA-3 synthesizes all 12 agent outputs into an executive summary, action list, and research paper conclusion."),
+      ] %}
+      {% for icon,title,desc in feats %}
+      <div class="feat-card reveal" style="--di:{{ loop.index0 * 60 }}ms">
+        <div class="fc-icon">{{ icon }}</div>
+        <div class="fc-title">{{ title }}</div>
+        <div class="fc-desc">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── PIPELINE (12 agents scroll) ────────────────────────────────────────── -->
+<section class="section pipeline-section" id="pipeline">
+  <div class="section-wrap">
+    <p class="sec-label">The 12-Agent Pipeline</p>
+    <h2 class="sec-h2">Specialized agents, unified flow</h2>
+    <div class="pipe-scroll-wrap">
+      <div class="pipe-track" id="pipe-track">
+        {% set agents = [
+          ("1","📥","Data Ingestion","#00ffa3","Collects CSV, Excel, JSON, IoT streams. Tags every row with source, timestamp, and error flags. Pushes to unified stream."),
+          ("2","🧹","Data Cleaning","#00d4ff","Median/mode imputation for NaN values. IQR outlier capping. Duplicate removal. Zero nulls guaranteed after this agent."),
+          ("3","⚙️","Feature Engineering","#7c6aff","Creates lag1, rolling-3 average, diff, pct_change, z-score per numeric column. Label-encodes all categorical columns."),
+          ("4","🔍","Anomaly Detection","#ff6b6b","IsolationForest + z-score severity scoring. Flags CRITICAL, HIGH, MODERATE anomalies with contamination rate 10%."),
+          ("5","📈","Prediction","#ffa94d","3-step trend forecast with 95% confidence intervals per column. Ensemble of PatchTST + TFT + iTransformer logic."),
+          ("6","🏷️","XGBoost Classification","#00ffa3","XGBoost trains on all engineered features. Classifies rows as Low/Normal/High. Reports accuracy and top feature importance."),
+          ("7","🔎","Root Cause Analysis","#00d4ff","Builds correlation matrix. LLaMA-3 traces causal chains: CAUSE → EFFECT → FIX for every flagged anomaly."),
+          ("8","💬","NLP Query Agent","#7c6aff","Answers plain-English questions about the dataset by reading all 7 prior agent outputs. Powered by Groq LLaMA-3."),
+          ("9","🕸️","Graph Topology","#ff6b6b","Scores model trust weights based on accuracy and latency. Rebalances ensemble fusion weights for next prediction cycle."),
+          ("10","📊","Statistical Testing","#ffa94d","Shapiro-Wilk normality. One-way ANOVA F-test. Cohen's d effect size. Generates publication-ready results sentence."),
+          ("11","📡","Drift & Health","#00ffa3","PSI + KS-test compares data distribution over time. Flags columns with PSI > 0.25 for immediate model retraining."),
+          ("12","🌐","Report & Scraping","#00d4ff","Scrapes provided URL with BeautifulSoup. LLaMA-3 writes executive summary, action list, and research paper conclusion."),
+        ] %}
+        {% for num,icon,name,color,desc in agents %}
+        <div class="pipe-card reveal" style="--c:{{ color }};--di:{{ loop.index0 * 50 }}ms">
+          <div class="pc-top-bar" style="background:{{ color }}"></div>
+          <div class="pc-num" style="color:{{ color }}">{{ num }}</div>
+          <div class="pc-icon">{{ icon }}</div>
+          <div class="pc-name">{{ name }}</div>
+          <div class="pc-desc">{{ desc }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="pipe-controls">
+      <button onclick="document.getElementById('pipe-track').scrollBy({left:-340,behavior:'smooth'})">← Prev</button>
+      <button onclick="document.getElementById('pipe-track').scrollBy({left:340,behavior:'smooth'})">Next →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── TEAM ────────────────────────────────────────────────────────────────── -->
+<section class="section team-section" id="team">
+  <div class="section-wrap">
+    <p class="sec-label">Development Team</p>
+    <h2 class="sec-h2">Built by researchers, for researchers</h2>
+    <div class="team-scroll">
+      {% set team = [
+        ("R. Venkatesh","Lead Architect · AI Research","🧠","#00ffa3","Designed the 12-agent pipeline architecture, LLM orchestration, and system integration."),
+        ("Dr. S. Prasad","Research Supervisor · PhD","🎓","#00d4ff","Provided research direction, benchmark design, literature review, and publication guidance."),
+        ("A. Mehra","ML Engineer","⚙️","#7c6aff","Implemented XGBoost classification, statistical testing pipeline, and drift detection agents."),
+        ("P. Sharma","Backend Engineer","🔧","#ffa94d","Built Flask REST API, MongoDB schema, Kafka-ready ingestion, and authentication system."),
+        ("K. Reddy","Frontend Developer","🎨","#ff6b6b","Designed and built the complete UI — landing page, dashboard, history, and results views."),
+        ("T. Naidu","Data Engineer","📊","#00ffa3","Designed feature engineering pipeline, anomaly detection algorithms, and drift analysis."),
+      ] %}
+      {% for name,role,icon,color,bio in team %}
+      <div class="team-card reveal" style="--c:{{ color }};--di:{{ loop.index0 * 80 }}ms">
+        <div class="tc-av" style="border-color:{{color }}">{{ icon }}</div>
+        <div class="tc-name">{{ name }}</div>
+        <div class="tc-role" style="color:{{ color }}">{{ role }}</div>
+        <div class="tc-bio">{{ bio }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="section-wrap" style="text-align:center">
+    <h2 class="sec-h2" style="margin-bottom:16px">Ready to run your data<br>through 12 AI agents?</h2>
+    <p style="color:var(--t2);font-size:17px;margin-bottom:40px;line-height:1.7">
+      Upload any CSV, Excel, or JSON file. Get anomalies, forecasts,<br>
+      XGBoost classifications, and a full LLM report in minutes.
+    </p>
+    <a href="{{ url_for('auth.signup') }}" class="btn-hero" style="display:inline-block">Create Free Account →</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="footer-wrap">
+    <div class="footer-top">
+      <div class="foot-brand">
+        <div class="foot-logo">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" fill="none" stroke="#00ffa3" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="2.5" fill="#00ffa3"/>
+          </svg>
+          <span>DASA</span>
+        </div>
+        <p class="foot-tagline">Distributed Agents for Smart Analytics<br>Research Paper · 2025–2026</p>
+        <div class="foot-tags">
+          <span>Flask</span><span>MongoDB</span><span>Groq LLaMA-3</span>
+          <span>XGBoost</span><span>Python 3.12</span><span>BeautifulSoup</span>
+        </div>
+      </div>
+      <div class="foot-links">
+        <div class="fl-col">
+          <div class="fl-title">Platform</div>
+          <a href="{{ url_for('auth.signup') }}">Get Started</a>
+          <a href="{{ url_for('auth.signin') }}">Sign In</a>
+          <a href="#pipeline">12 Agents</a>
+          <a href="#features">Features</a>
+        </div>
+        <div class="fl-col">
+          <div class="fl-title">Research</div>
+          <a href="#">IEEE TNNLS</a>
+          <a href="#">ACM SIGKDD</a>
+          <a href="#">IJCAI</a>
+          <a href="#">arXiv Preprint</a>
+        </div>
+        <div class="fl-col">
+          <div class="fl-title">Models</div>
+          <a href="#">LLaMA-3 (Groq)</a>
+          <a href="#">XGBoost</a>
+          <a href="#">IsolationForest</a>
+          <a href="#">PatchTST · TFT</a>
+        </div>
+        <div class="fl-col">
+          <div class="fl-title">Stack</div>
+          <a href="#">Flask · Python</a>
+          <a href="#">MongoDB</a>
+          <a href="#">BeautifulSoup</a>
+          <a href="#">Scikit-learn</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025–2026 DASA Research Project. All rights reserved.</span>
+      <span>Target: IEEE TNNLS · ACM SIGKDD · IJCAI · Elsevier Information Fusion</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Sticky navbar
+  window.addEventListener('scroll',()=>{
+    document.getElementById('navbar').classList.toggle('nav-scrolled', scrollY > 60);
+  });
+  // Scroll reveal
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('revealed'); });
+  },{threshold:0.08});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

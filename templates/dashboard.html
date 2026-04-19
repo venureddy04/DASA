@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>DASA — Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+  <a href="{{ url_for('landing') }}" class="nav-brand">⬡ DASA</a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+    <a href="{{ url_for('history') }}">History</a>
+  </div>
+  <div class="nav-user">
+    <span class="av">{{ session.user_name[0]|upper }}</span>
+    <span>{{ session.user_name }}</span>
+    <a href="{{ url_for('auth.signout') }}" class="btn-signout">Sign Out</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <!-- WELCOME -->
+  <div class="dash-welcome">
+    <div>
+      <h1>Hello, <span class="text-cyan">{{ session.user_name.split()[0] }}</span> 👋</h1>
+      <p>Upload a dataset or paste a URL to run all 12 DASA agents.</p>
+    </div>
+    <div class="dw-stats">
+      <div class="ds-pill"><span>{{ total_runs }}</span>Total Runs</div>
+      <div class="ds-pill cyan"><span>12</span>Agents</div>
+    </div>
+  </div>
+
+  <!-- TWO INPUT CARDS -->
+  <div class="input-cards">
+
+    <!-- CARD 1: FILE UPLOAD -->
+    <div class="input-card">
+      <div class="ic-header">
+        <span class="ic-icon">📁</span>
+        <div>
+          <div class="ic-title">Dataset File Upload</div>
+          <div class="ic-sub">CSV · Excel (.xlsx) · JSON · up to 16 MB</div>
+        </div>
+      </div>
+      <form method="POST" action="{{ url_for('run_agents') }}" enctype="multipart/form-data" id="file-form">
+        <div class="drop-zone" id="file-dz" onclick="document.getElementById('file-inp').click()">
+          <input type="file" id="file-inp" name="dataset" accept=".csv,.xlsx,.xls,.json"
+                 required style="display:none" onchange="fileChosen(this)">
+          <div class="dz-icon" id="dz-icon">⬆</div>
+          <div class="dz-text" id="dz-text">
+            <strong>Drop file here or click to browse</strong>
+            <span>CSV, Excel, JSON supported</span>
+          </div>
+        </div>
+        <div class="form-fields">
+          <div class="ff">
+            <label>Project Title <span class="req">*</span></label>
+            <input type="text" name="project_title" placeholder="e.g. Employee Salary Analysis" required>
+          </div>
+          <div class="ff">
+            <label>Notes <span class="opt">(optional)</span></label>
+            <input type="text" name="notes" placeholder="Any context…">
+          </div>
+          <!-- Scrape URL inside file form too (optional) -->
+          <div class="ff">
+            <label>Web URL to also scrape <span class="opt">(optional)</span></label>
+            <input type="url" name="scrape_url" id="file-scrape-url" placeholder="https://…">
+          </div>
+        </div>
+        <button type="submit" class="btn-analyze" id="file-btn">
+          <span id="file-btn-lbl">🔬 Analyze Dataset</span>
+          <span id="file-btn-spin" style="display:none">⟳ Running 12 Agents…</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- CARD 2: WEB SCRAPING -->
+    <div class="input-card">
+      <div class="ic-header">
+        <span class="ic-icon">🌐</span>
+        <div>
+          <div class="ic-title">Web Scraping</div>
+          <div class="ic-sub">Enter a URL to scrape and analyze its data</div>
+        </div>
+      </div>
+      <div class="scrape-form">
+        <div class="ff">
+          <label>Website URL <span class="req">*</span></label>
+          <input type="url" id="scrape-url-inp" placeholder="https://example.com/data-page"
+                 class="big-input">
+        </div>
+        <button onclick="runScrape()" class="btn-analyze-outline" id="scrape-btn">
+          🕷 Analyze URL
+        </button>
+        <div id="scrape-result" class="scrape-result" style="display:none"></div>
+      </div>
+      <div class="scrape-note">
+        <strong>Note:</strong> Web scraping extracts text, tables, and headings from the URL.
+        For full pipeline analysis, upload the data as a file above.
+      </div>
+    </div>
+
+  </div><!-- input-cards -->
+
+  <!-- PIPELINE PROGRESS (shown after file form submit) -->
+  <div class="pipeline-progress" id="pipeline-progress" style="display:none">
+    <div class="pp-header">
+      <span>⬡ Running 12-Agent Pipeline…</span>
+      <span id="pp-count">0 / 12</span>
+    </div>
+    <div class="pp-bar-bg"><div class="pp-bar-fill" id="pp-fill"></div></div>
+    <div class="pp-steps" id="pp-steps"></div>
+  </div>
+
+  <!-- AGENT OVERVIEW -->
+  <div class="agent-overview">
+    <h2>What Each Agent Does</h2>
+    <div class="ao-grid">
+      {% set agents_info = [
+        ("1","📥","Data Ingestion","Flags NaN, duplicates, outliers with colour-coded table"),
+        ("2","🧹","Data Cleaning","Fixes all issues, shows before/after highlighted dataset"),
+        ("3","⚙️","Feature Engineering","Adds lag, rolling, diff columns — marked in green"),
+        ("4","🔍","Anomaly Detection","IsolationForest + chart + highlighted dataset"),
+        ("5","📈","Prediction","3-step forecast with chart and confidence intervals"),
+        ("6","🤖","Auto ML","Auto-detects Regression/Classification/Clustering, shows metrics"),
+        ("7","🔎","Root Cause","Traces causes, fixes anomalies, shows repaired dataset"),
+        ("8","💬","NLP Query","5 preset Q&As + ask your own question live"),
+        ("9","🕸️","Graph Topology","Correlation heatmap + ensemble weight chart"),
+        ("10","📊","ANOVA Statistics","F-test with Step 8 decision and conclusion"),
+        ("11","📡","Drift Detection","PSI + KS-test chart, flags columns needing retrain"),
+        ("12","📋","Final Report","Executive summary + CSV download of cleaned data"),
+      ] %}
+      {% for num, icon, name, desc in agents_info %}
+      <div class="ao-card">
+        <div class="ao-num">{{ num }}</div>
+        <div class="ao-icon">{{ icon }}</div>
+        <div class="ao-body">
+          <div class="ao-name">{{ name }}</div>
+          <div class="ao-desc">{{ desc }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- RECENT RUNS -->
+  {% if history %}
+  <div class="recent-runs">
+    <div class="rr-hdr">
+      <h2>Recent Runs</h2>
+      <a href="{{ url_for('history') }}">See All →</a>
+    </div>
+    <div class="rr-grid">
+      {% for h in history %}
+      <a href="{{ url_for('results', run_id=h.run_id) }}" class="rr-card">
+        <div class="rrc-top">
+          <span class="rrc-id">#{{ h.run_id }}</span>
+          <span class="rrc-date">{{ h.created_at.strftime('%b %d') if h.created_at else '' }}</span>
+        </div>
+        <div class="rrc-title">{{ h.project_title or h.filename }}</div>
+        <div class="rrc-meta"><span>{{ h.num_rows }}r</span><span>{{ h.num_cols }}c</span></div>
+        <div class="rrc-btn">View Results →</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div><!-- page-wrap -->
+
+<script>
+// Drag & drop
+var dz=document.getElementById('file-dz');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dz-over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('dz-over'));
+dz.addEventListener('drop',e=>{
+  e.preventDefault();dz.classList.remove('dz-over');
+  var fi=document.getElementById('file-inp');fi.files=e.dataTransfer.files;fileChosen(fi);
+});
+function fileChosen(inp){
+  if(!inp.files[0])return;
+  var f=inp.files[0];
+  document.getElementById('dz-icon').textContent='✓';
+  document.getElementById('dz-text').innerHTML=
+    '<strong>'+f.name+'</strong><span>'+(f.size/1024).toFixed(1)+' KB ready</span>';
+  dz.classList.add('dz-ready');
+}
+document.getElementById('file-form').addEventListener('submit',function(){
+  document.getElementById('file-btn-lbl').style.display='none';
+  document.getElementById('file-btn-spin').style.display='inline';
+  document.getElementById('file-btn').disabled=true;
+  document.getElementById('pipeline-progress').style.display='block';
+  var steps=["📥 Agent 1 — Data Ingestion","🧹 Agent 2 — Data Cleaning",
+    "⚙️ Agent 3 — Feature Engineering","🔍 Agent 4 — Anomaly Detection",
+    "📈 Agent 5 — Prediction","🤖 Agent 6 — Auto ML",
+    "🔎 Agent 7 — Root Cause Analysis","💬 Agent 8 — NLP Query",
+    "🕸️ Agent 9 — Graph Topology","📊 Agent 10 — ANOVA Statistics",
+    "📡 Agent 11 — Drift Detection","📋 Agent 12 — Final Report"];
+  var i=0,fill=document.getElementById('pp-fill'),ct=document.getElementById('pp-count'),
+      se=document.getElementById('pp-steps');
+  var iv=setInterval(function(){
+    if(i>=steps.length){clearInterval(iv);return;}
+    var d=document.createElement('div');d.className='pp-step';d.textContent=steps[i];
+    se.appendChild(d);se.scrollTop=se.scrollHeight;
+    i++;fill.style.width=(i/12*100)+'%';ct.textContent=i+' / 12';
+  },700);
+});
+
+// Web scraping
+async function runScrape(){
+  var url=document.getElementById('scrape-url-inp').value.trim();
+  if(!url){alert('Please enter a URL');return;}
+  var btn=document.getElementById('scrape-btn');
+  btn.textContent='⟳ Scraping…';btn.disabled=true;
+  var res=document.getElementById('scrape-result');
+  res.style.display='block';
+  res.innerHTML='<div class="loading-dots"><span></span><span></span><span></span></div>';
+  try{
+    var form=new FormData();form.append('url',url);
+    var resp=await fetch('/scrape-only',{method:'POST',body:form});
+    var data=await resp.json();
+    if(data.error){res.innerHTML='<div class="scrape-error">'+data.error+'</div>';return;}
+    var s=data.scraped;
+    var html='<div class="scrape-output">';
+    html+='<div class="so-status so-'+(data.status==='SUCCESS'?'ok':'err')+'">'+data.status+'</div>';
+    if(s.title)html+='<div class="so-title">'+s.title+'</div>';
+    if(s.headings&&s.headings.length)html+='<div class="so-heads">'+s.headings.slice(0,4).join(' · ')+'</div>';
+    if(s.paragraphs&&s.paragraphs.length){
+      s.paragraphs.slice(0,3).forEach(p=>{html+='<div class="so-para">'+p+'</div>';});
+    }
+    if(s.tables_html)html+='<div class="table-wrap">'+s.tables_html+'</div>';
+    html+='</div>';
+    res.innerHTML=html;
+  }catch(e){res.innerHTML='<div class="scrape-error">'+e+'</div>';}
+  btn.textContent='🕷 Analyze URL';btn.disabled=false;
+}
+</script>
+</body>
+</html>
